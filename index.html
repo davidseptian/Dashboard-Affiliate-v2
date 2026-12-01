@@ -104,6 +104,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;border-top:1px solid va
 .panel .pin{width:min(560px,100%);height:100%;overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:18px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
 .empty{padding:24px;text-align:center;color:var(--muted)}
+input[type=date]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:13px;color-scheme:dark}
 input[type=text],input[type=password]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:13px}
 </style>
 <script>
@@ -140,9 +141,12 @@ function hapusK(){try{localStorage.removeItem(KEYN);sessionStorage.removeItem(KE
 <div class="filters">
   <label>Bulan</label><div class="mwrap"><button class="btn mbtn" id="mBtn" type="button" aria-haspopup="dialog"><span id="mTxt">Pilih bulan</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button><div class="mcal" id="mcal" role="dialog" aria-label="Pilih bulan"></div></div>
   <label style="margin-left:10px">Platform</label><select id="selP"><option value="">Semua platform</option></select>
+  <label style="margin-left:10px">PIC saya</label><select id="selPic"><option value="">Pilih PIC</option><option>Dimas</option><option>David</option></select>
 </div>
 <nav class="tabs" id="tabs">
   <button data-t="dash" class="on">Dashboard</button>
+  <button data-t="kl">Klasifikasi &amp; Skor</button>
+  <button data-t="tl">Tindak Lanjut</button>
   <button data-t="all">Semua Affiliate</button>
 </nav>
 
@@ -163,15 +167,29 @@ function hapusK(){try{localStorage.removeItem(KEYN);sessionStorage.removeItem(KE
   <div class="card" id="c-good" style="margin-top:14px"></div>
 </section>
 
+<section class="tab" id="t-kl">
+  <div class="kpis" id="klK"></div>
+  <div class="card" id="klC" style="margin-top:14px"></div>
+  <div class="bar" style="margin-top:14px"><input type="text" id="kQ" placeholder="Cari username / nama…" style="min-width:240px"><select id="kFk"></select><select id="kSo"><option value="skor">Skor tertinggi</option><option value="gmv">GMV tertinggi</option></select><span id="kCnt" class="sub"></span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>Platform</th><th>Username</th><th>Kategori</th><th>Skor</th><th>Level</th><th>GMV</th><th>Perubahan</th><th>Konten</th><th>Aktif 3 bln</th><th>PIC</th><th>Kontak</th></tr></thead><tbody id="klTb"></tbody></table></div>
+</section>
+
+<section class="tab" id="t-tl">
+  <div class="kpis" id="tlK"></div>
+  <div class="bar" style="margin-top:14px"><input type="text" id="tQ" placeholder="Cari username / nama…" style="min-width:240px"><select id="tFt"></select><select id="tFp"><option value="">Semua PIC</option><option>Dimas</option><option>David</option><option value="-">Belum ada PIC</option></select><span id="tCnt" class="sub"></span></div>
+  <div class="tw"><table><thead><tr><th>Sinyal</th><th>Username</th><th>Platform</th><th>Kategori</th><th>Detail</th><th>PIC</th><th>Follow-up terakhir</th><th>Saran</th><th>Aksi</th></tr></thead><tbody id="tlTb"></tbody></table></div>
+</section>
+
 <section class="tab" id="t-all">
   <div class="bar">
     <input type="text" id="fQ" placeholder="Cari username / nama…" style="min-width:240px">
     <select id="fT"><option value="">Semua tier</option><option>Platinum</option><option>Gold</option><option>Silver</option><option>Bronze</option><option value="None">Belum ada penjualan</option></select>
-    <select id="fS"><option value="gmv_desc">GMV tertinggi</option><option value="gmv_asc">GMV terendah</option><option value="jual_desc">Terjual terbanyak</option><option value="nama_asc">Nama A–Z</option></select>
+    <select id="fK"><option value="">Semua kategori</option><option>Top Performer</option><option>Sales Performer</option><option>Growth Potential</option><option>Underperformer</option><option>Inactive</option><option>Baru</option><option>Belum pernah jual</option></select>
+    <select id="fS"><option value="gmv_desc">GMV tertinggi</option><option value="skor_desc">Skor tertinggi</option><option value="gmv_asc">GMV terendah</option><option value="jual_desc">Terjual terbanyak</option><option value="nama_asc">Nama A–Z</option></select>
     <span id="cnt" class="sub"></span>
   </div>
   <div class="tw"><table><thead><tr>
-    <th>Platform</th><th>Username</th><th>Nama</th><th>Tier</th><th>Tren</th><th>GMV</th><th>Terjual</th><th>Dipromokan</th><th>Showcase</th><th>Video</th><th>Komisi</th><th>Follow up</th><th></th>
+    <th>Platform</th><th>Username</th><th>Nama</th><th>Kategori</th><th>Skor</th><th>Tier</th><th>Tren</th><th>GMV</th><th>Terjual</th><th>Dipromokan</th><th>Showcase</th><th>Video</th><th>Komisi</th><th>Follow up</th><th>PIC</th><th>Kontak</th><th></th>
   </tr></thead><tbody id="tb"></tbody></table></div>
   <div style="margin-top:10px"><button class="btn" id="more" style="display:none">Tampilkan lebih banyak</button></div>
 </section>
@@ -297,7 +315,7 @@ let M='',PF='',LIM=200;
 function prep(){
   AFF=DATA.aff.map(a=>({id:a[0],pf:a[1],u:a[2],n:a[3],fol:a[4],tipe:a[5],src:a[6],upd:a[7],fu:a[8],fuTgl:a[9],st:a[10],s:{}}));
   DATA.snap.forEach(r=>{if(AFF[r[0]])AFF[r[0]].s[r[1]]={gmv:r[2],jual:r[3],promo:r[4],show:r[5],vid:r[6],fol:r[7],kom:r[8]}});
-  BL=DATA.bulan.slice();
+  BL=DATA.bulan.slice();loadKL();
   const old=M;
   M=BL.includes(old)?old:(BL[BL.length-1]||'');rMTxt();
   const sp=$('#selP'),op=PF;sp.replaceChildren();const o0=el('option',null,'Semua platform');o0.value='';sp.appendChild(o0);
@@ -312,8 +330,8 @@ const tierChip=t=>{const s=el('span','st '+(t==='Platinum'?'x2':t==='Gold'?'w':t
 
 function render(){
   const k=$('#kpis');k.replaceChildren();
-  if(!BL.length){k.appendChild(el('div','note','Belum ada data. Klik Sumber data, isi URL dan kunci, lalu Muat.'));['#c-gmv','#c-aktif','#c-tier','#c-top','#c-up','#c-down','#c-good'].forEach(i=>$(i).replaceChildren());$('#tb').replaceChildren();$('#cnt').textContent='';return}
-  const P=pool(),pm=prevM(M);
+  if(!BL.length){k.appendChild(el('div','note','Belum ada data. Klik Sumber data, isi URL dan kunci, lalu Muat.'));['#c-gmv','#c-aktif','#c-tier','#c-top','#c-up','#c-down','#c-good'].forEach(i=>$(i).replaceChildren());$('#tb').replaceChildren();$('#cnt').textContent='';['#klK','#klC','#klTb','#tlK','#tlTb'].forEach(i=>$(i).replaceChildren());return}
+  hitungSkor();const P=pool(),pm=prevM(M);
   const gm=sum(P.map(a=>g(a,M))),gp=pm?sum(P.map(a=>g(a,pm))):null;
   const akt=P.filter(a=>g(a,M)>0),kom=sum(P.map(a=>a.s[M]?a.s[M].kom:0));
   const addK=(l,v,n)=>{const d=el('div','kpi');d.appendChild(el('div','l',l));d.appendChild(el('div','v',v));d.appendChild(el('div','n',n||''));k.appendChild(d)};
@@ -349,25 +367,27 @@ function render(){
   const good=P.map(a=>({a,st:streak(a),cu:g(a,M),pm:pm?g(a,pm):0,avg:sum(BL.slice(-3).map(b=>g(a,b)))/Math.min(3,BL.length)})).filter(x=>x.st>=2).sort((x,y)=>y.st-x.st||y.cu-x.cu);
   const cg=$('#c-good');cg.replaceChildren();cg.appendChild(el('h3',null,'Lagi bagus (konsisten)'));cg.appendChild(el('div','d','GMV minimal Rp500 rb (tier Gold ke atas) selama 2 bulan berturut-turut atau lebih sampai '+lbl(M)+'. Berbeda dari Naik daun: ini akun yang stabil bagus, bukan yang baru melonjak. ('+good.length+' akun)'));
   const wg=el('div','tw');wg.appendChild(good.length?table(['Username','Platform','Bulan berturut-turut',lbl(pm||M),lbl(M),'Rata-rata 3 bln','Tier'],good.slice(0,15).map(x=>[linkBtn(x.a),x.a.pf,String(x.st),num(x.pm),num(x.cu),num(Math.round(x.avg)),tierLb(tierOf(x.cu))])):el('div','empty','Belum ada akun yang konsisten.'));cg.appendChild(wg);
-  renderTable();
-  $('#foot').textContent='Sumber: Master 3 (Afiliator, Afiliator_Snapshot). Data tersedia sampai '+lbl(BL[BL.length-1])+'. Upload laporan bulanan lewat Pusat Input (tab Upload Affiliate). Catatan follow-up sementara masih lewat Affiliate Tracker lama.';
+  renderTable();renderKl();renderTl();
+  $('#foot').textContent='Sumber: Master 3 (Afiliator, Afiliator_Snapshot). Data tersedia sampai '+lbl(BL[BL.length-1])+'. Upload laporan bulanan lewat Pusat Input (tab Upload Affiliate). Kontak dan log follow-up disimpan di Master 3 (Afiliator_Kontak, Afiliator_Log).';
 }
 function linkBtn(a){const b=el('a',null,a.u);b.href='#';b.style.cssText='color:var(--gold-light);text-decoration:none';b.onclick=e=>{e.preventDefault();openPanel(a)};return b}
 
 function renderTable(){
   const q=$('#fQ').value.trim().toLowerCase(),ft=$('#fT').value,so=$('#fS').value;
-  let L=pool().filter(a=>(!q||(a.u+' '+a.n).toLowerCase().includes(q))&&(!ft||tierOf(g(a,M))===ft));
+  const fk=$('#fK').value;let L=pool().filter(a=>(!q||(a.u+' '+a.n).toLowerCase().includes(q))&&(!ft||tierOf(g(a,M))===ft)&&(!fk||(SC[a.id]&&SC[a.id].kat===fk)));
   const jl=a=>a.s[M]?a.s[M].jual:0;
-  L.sort(so==='gmv_asc'?(a,b)=>g(a,M)-g(b,M):so==='jual_desc'?(a,b)=>jl(b)-jl(a):so==='nama_asc'?(a,b)=>(a.n||a.u).localeCompare(b.n||b.u):(a,b)=>g(b,M)-g(a,M));
+  const sk=a=>SC[a.id]&&SC[a.id].skor!==null?SC[a.id].skor:-1;L.sort(so==='skor_desc'?(a,b)=>sk(b)-sk(a)||g(b,M)-g(a,M):so==='gmv_asc'?(a,b)=>g(a,M)-g(b,M):so==='jual_desc'?(a,b)=>jl(b)-jl(a):so==='nama_asc'?(a,b)=>(a.n||a.u).localeCompare(b.n||b.u):(a,b)=>g(b,M)-g(a,M));
   $('#cnt').textContent=num(L.length)+' akun · bulan '+lbl(M);
   const tb=$('#tb');tb.replaceChildren();
-  if(!L.length){const tr=el('tr'),td=el('td','empty','Tidak ada affiliate yang cocok.');td.colSpan=13;tr.appendChild(td);tb.appendChild(tr)}
+  if(!L.length){const tr=el('tr'),td=el('td','empty','Tidak ada affiliate yang cocok.');td.colSpan=17;tr.appendChild(td);tb.appendChild(tr)}
   L.slice(0,LIM).forEach(a=>{const s=a.s[M]||{},tr=el('tr');
     tr.appendChild(el('td',null,a.pf));const u=el('td');u.appendChild(linkBtn(a));tr.appendChild(u);tr.appendChild(el('td',null,a.n));
+    const kc=el('td');if(SC[a.id])kc.appendChild(katChip(SC[a.id].kat));tr.appendChild(kc);tr.appendChild(el('td',null,SC[a.id]&&SC[a.id].skor!==null?String(SC[a.id].skor):'N/A'));
     const t=el('td');t.appendChild(tierChip(tierOf(s.gmv)));tr.appendChild(t);
     const tt=trend(a,M),td=el('td');if(tt){const sp=el('span','st '+(tt.d==='up'?'ok':'x'),tt.d==='up'?'▲ naik daun':'▼ mulai sepi');td.appendChild(sp)}else td.textContent='—';tr.appendChild(td);
     [s.gmv,s.jual,s.promo,s.show,s.vid,s.kom].forEach(v=>tr.appendChild(el('td',null,v?num(v):'—')));
-    tr.appendChild(el('td',null,a.fu?(a.fuTgl?a.fuTgl+' · ':'')+a.fu:'—'));
+    {const ll=lastLog(a.id);tr.appendChild(el('td',null,ll?ll.tgl+' · '+ll.jenis:(a.fu?(a.fuTgl?a.fuTgl+' · ':'')+a.fu:'—')))}
+    tr.appendChild(el('td',null,(KON[a.id]&&KON[a.id].pic)||'—'));{const w=el('td');w.appendChild(waBtn(a));tr.appendChild(w)}
     const d=el('td'),b=el('button','btn','Detail');b.onclick=()=>openPanel(a);d.appendChild(b);tr.appendChild(d);tb.appendChild(tr)});
   $('#more').style.display=L.length>LIM?'inline-block':'none';
 }
@@ -379,12 +399,124 @@ function openPanel(a){
   card('#pc','GMV per bulan','Semua bulan di snapshot (bulan tanpa data = 0).',null,stackedBars(BL.map(lbl),ser,{fmt:rp,axisFmt:v=>v>=1e6?(v/1e6).toLocaleString('id-ID')+' jt':(v/1e3).toLocaleString('id-ID')+' rb',label:'GMV per bulan'}),
     ()=>table(['Bulan','GMV','Terjual','Komisi','Tier'],BL.map(b=>[lbl(b),num(g(a,b)),num(a.s[b]?a.s[b].jual:0),num(a.s[b]?a.s[b].kom:0),tierLb(tierOf(g(a,b)))])));
   const i=el('div','card');i.style.marginTop='12px';
-  [['Status',a.st||'—'],['Tier bulan '+lbl(M),tierLb(tierOf(g(a,M)))],['Terakhir update',a.upd||'—'],['Sumber',a.src||'—'],['Follow up terakhir',a.fu?(a.fuTgl?a.fuTgl+' · ':'')+a.fu:'Belum ada catatan']].forEach(([x,y])=>{const r=el('div');r.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px';r.appendChild(el('span',null,x));const v=el('b',null,y);v.style.fontWeight='600';r.appendChild(v);i.appendChild(r)});
-  B.appendChild(i);B.appendChild(el('div','note','Riwayat bulanan diisi lewat Pusat Input (Upload Affiliate). Catatan follow-up baru sementara masih dicatat di Affiliate Tracker lama.'));
+  [['Kategori / skor',SC[a.id]?SC[a.id].kat+(SC[a.id].skor!==null?' · '+SC[a.id].skor+' ('+SC[a.id].level+')':''):'—'],['Status',a.st||'—'],['Tier bulan '+lbl(M),tierLb(tierOf(g(a,M)))],['Terakhir update',a.upd||'—'],['Sumber',a.src||'—'],['Follow up terakhir',a.fu?(a.fuTgl?a.fuTgl+' · ':'')+a.fu:'Belum ada catatan']].forEach(([x,y])=>{const r=el('div');r.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px';r.appendChild(el('span',null,x));const v=el('b',null,y);v.style.fontWeight='600';r.appendChild(v);i.appendChild(r)});
+  B.appendChild(i);panelKontak(a,B);panelLog(a,B);B.appendChild(el('div','note','Riwayat bulanan diisi lewat Pusat Input (Upload Affiliate).'));
   $('#panel').classList.add('on');
 }
 $('#pClose').onclick=()=>$('#panel').classList.remove('on');
 $('#panel').addEventListener('click',e=>{if(e.target.id==='panel')$('#panel').classList.remove('on')});
+/* ===== Database kontak, log follow-up, klasifikasi, skor, tindak lanjut ===== */
+const JENIS=['WhatsApp','DM','Telepon','Kirim sampel','Coaching','Lainnya'],STK=['New','Active','Monitoring','Inactive','Archived'],KATS=['Top Performer','Sales Performer','Growth Potential','Underperformer','Inactive','Baru','Belum pernah jual'];
+const KATC={'Top Performer':'ok','Sales Performer':'ok','Growth Potential':'w','Underperformer':'x','Inactive':'n','Baru':'n','Belum pernah jual':'n'};
+let KON={},LOGS=[],SC={};
+const PICK='hypotech_aff_pic';
+const picNow=()=>$('#selPic').value;
+function loadKL(){KON={};(DATA.kontak||[]).forEach(r=>KON[r[0]]={id:r[0],wa:r[1],ig:r[2],tt:r[3],niche:r[4],pic:r[5],gabung:r[6],produk:r[7],skema:r[8],st:r[9],cat:r[10],oleh:r[11],upd:r[12]});
+  LOGS=(DATA.log||[]).map(r=>({no:r[0],tgl:r[1],id:r[2],jenis:r[3],ring:r[4],tl:r[5],tglTl:r[6],sel:r[7],oleh:r[8]}))}
+const logOf=id=>LOGS.filter(l=>l.id===id),lastLog=id=>logOf(id)[0]||null;
+const hariIni=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pctRank=(x,arr)=>{if(x<=0||!arr.length)return 0;let lo=0,eq=0;arr.forEach(v=>{if(v<x)lo++;else if(v===x)eq++});return(lo+eq/2)/arr.length*100};
+const kontenOf=(a,b)=>{const s=a.s[b]||{};return(s.vid||0)+(s.show||0)};
+const levelOf=s=>s===null?'N/A':s>=85?'Excellent':s>=70?'Good':s>=50?'Average':s>=30?'Poor':'Critical';
+function hitungSkor(){
+  SC={};if(!M||!BL.length)return;const pm=prevM(M),i=BL.indexOf(M),last3=BL.slice(Math.max(0,i-2),i+1);
+  [...new Set(AFF.map(a=>a.pf))].forEach(p=>{const L=AFF.filter(a=>a.pf===p),gp=L.map(a=>g(a,M)).filter(v=>v>0),kp=L.map(a=>kontenOf(a,M)).filter(v=>v>0);
+    L.forEach(a=>{const cu=g(a,M),pv=pm?g(a,pm):null,ko=kontenOf(a,M),months=BL.filter(b=>a.s[b]).length,jual=BL.filter(b=>g(a,b)>0).length;
+      const sG=pctRank(cu,gp),sK=pctRank(ko,kp),akt=last3.filter(b=>g(a,b)>0).length,sC=last3.length?akt/last3.length*100:null;
+      let sT=null;if(pv!==null){if(pv<=0&&cu<=0)sT=null;else if(pv<=0)sT=80;else{const pc=(cu-pv)/pv*100;sT=pc>=0?60+Math.min(pc,50)/50*40:Math.max(0,60+pc*0.6)}}
+      const W=[[sG,40],[sT,20],[sK,20],[sC,20]].filter(x=>x[0]!==null);let skor=W.length?Math.round(sum(W.map(x=>x[0]*x[1]))/sum(W.map(x=>x[1]))):0;
+      let kat;if(months===1&&a.s[M]&&i>0)kat='Baru';else if(jual===0)kat='Belum pernah jual';
+      else if(skor>=70&&cu>=500000&&akt>=2)kat='Top Performer';else if(cu>=100000&&sG>=50&&sK<50)kat='Sales Performer';else if(sK>=60&&sG<50)kat='Growth Potential';
+      else if(cu>0||ko>0||(pv||0)>0)kat='Underperformer';else kat='Inactive';
+      if(kat==='Baru'||kat==='Belum pernah jual')skor=null;
+      SC[a.id]={skor,level:levelOf(skor),kat,cu,pv,ko,akt,sG,sT,sK,sC}})})}
+function katChip(k){return chipSt(k,KATC[k]||'n')}
+const waDigits=id=>(KON[id]&&KON[id].wa)||'';
+function waTeks(a){return 'Halo kak '+(a.n||a.u)+', ini dari tim Hypospot Shoes Care. Terima kasih sudah ikut program affiliate kami. Boleh kami ngobrol sebentar soal konten dan produk yang cocok untuk kakak?'}
+function waBtn(a,teks){const w=waDigits(a.id);if(!w){const s=el('span','sub','—');return s}const b=el('a','btn','WhatsApp');b.href='https://wa.me/'+w+'?text='+encodeURIComponent(teks||waTeks(a));b.target='_blank';b.rel='noopener';b.style.cssText='text-decoration:none;display:inline-block;padding:4px 10px;font-size:12px';return b}
+async function afPost(body){const pic=picNow();if(!pic)throw new Error('Pilih PIC di bagian atas dulu');const u=$('#apiUrl').value.trim(),k=$('#apiKey').value;if(!u||!k)throw new Error('Belum terhubung: isi Sumber data');
+  const r=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({key:k,pic},body))});const j=await r.json();if(j.error)throw new Error(j.error);return j}
+function bangunAlert(){
+  const out=[],pm=prevM(M),h=hariIni(),ada=new Set(pool().map(a=>a.id));
+  pool().forEach(a=>{const s=SC[a.id];if(!s)return;const k=KON[a.id]||{},cu=s.cu,pv=s.pv||0;
+    if(pm&&pv>=100000&&cu<=pv*0.5&&cu>0)out.push({a,tipe:'GMV turun',sev:3,detail:rp(pv)+' → '+rp(cu),saran:'Cek penyebab (konten, stok, promo, musiman) lalu hubungi affiliator.'});
+    else if(pm&&pv>=100000&&cu===0)out.push({a,tipe:'GMV turun',sev:3,detail:rp(pv)+' → Rp0',saran:'Penjualan berhenti. Hubungi untuk cek kendala.'});
+    else if(pm&&pv===0&&cu===0&&BL.some(b=>g(a,b)>0))out.push({a,tipe:'Tidak aktif',sev:2,detail:'Tidak ada GMV 2 bulan terakhir',saran:'Hubungi untuk reaktivasi; arsipkan bila tetap tidak aktif.'});
+    if(s.kat==='Growth Potential')out.push({a,tipe:'Produktif, GMV rendah',sev:1,detail:'Konten '+num(s.ko)+' · GMV '+rp(cu),saran:'Coaching hook, CTA, pilihan produk dan promo.'});
+    if(pm&&pv>=100000&&cu>=pv*1.5&&cu>=100000)out.push({a,tipe:'Naik daun',sev:0,detail:rp(pv)+' → '+rp(cu),saran:'Apresiasi dan pertimbangkan reward atau sampel produk.'});
+    if(cu>=500000&&!k.wa)out.push({a,tipe:'Kontak belum ada',sev:2,detail:'GMV '+rp(cu)+' tanpa nomor WhatsApp',saran:'Lengkapi nomor dan sosmed supaya bisa di-follow up.'})});
+  LOGS.filter(l=>l.tl&&l.sel==='Tidak'&&l.tglTl&&l.tglTl<=h).forEach(l=>{const a=AFF.find(x=>x.id===l.id);if(a&&(!PF||a.pf===PF))out.push({a,tipe:'Tindak lanjut jatuh tempo',sev:3,detail:l.tl+' (target '+l.tglTl+')',saran:'Selesaikan lalu tandai selesai di detail affiliator.',log:l})});
+  return out.sort((x,y)=>y.sev-x.sev||g(y.a,M)-g(x.a,M))}
+const SEVC=['n','ok','w','x'];
+function renderKl(){
+  const k=$('#klK');k.replaceChildren();const P=pool().filter(a=>SC[a.id]);
+  const cnt=KATS.map(x=>({k:x,n:P.filter(a=>SC[a.id].kat===x).length}));
+  cnt.filter(x=>['Top Performer','Sales Performer','Growth Potential','Underperformer','Inactive'].includes(x.k)).forEach(x=>{const d=el('div','kpi');d.appendChild(el('div','l',x.k));d.appendChild(el('div','v',num(x.n)));d.appendChild(el('div','n',pct(x.n,P.length)+' dari akun'));d.style.cursor='pointer';d.onclick=()=>{$('#kFk').value=x.k;renderKlTabel()};k.appendChild(d)});
+  const sel=$('#kFk');const old=sel.value;sel.replaceChildren();[['','Semua kategori'],...KATS.map(x=>[x,x])].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;sel.appendChild(o)});sel.value=old;
+  const c=$('#klC');c.replaceChildren();c.appendChild(el('h3',null,'Cara menilai'));
+  c.appendChild(el('div','d','Skor 0–100 per platform pada bulan '+lbl(M)+': GMV 40% (peringkat di antara affiliator yang menjual), tren GMV vs bulan lalu 20%, produktivitas konten (video + showcase) 20%, konsistensi aktif 3 bulan terakhir 20%. Metrik yang tidak ada di data (impressions, CTR, CVR, refund, margin) ditandai belum tersedia dan tidak dihitung; bobot komponen yang kosong dibagi ke komponen lain. Akun yang baru muncul bulan ini atau belum pernah menjual tidak diberi skor. Kategori adalah sinyal untuk PIC, bukan penilaian final: Top Performer (skor ≥ 70, GMV ≥ Rp500 rb, aktif ≥ 2 dari 3 bulan), Sales Performer (GMV ≥ Rp100 rb, konten sedikit), Growth Potential (konten banyak, GMV rendah), Underperformer (masih ada aktivitas tetapi di bawah itu), Inactive (pernah menjual, kini tidak ada GMV atau aktivitas). Level: 85+ Excellent, 70–84 Good, 50–69 Average, 30–49 Poor, di bawah 30 Critical.'));
+  renderKlTabel()}
+function renderKlTabel(){
+  const q=$('#kQ').value.trim().toLowerCase(),fk=$('#kFk').value,tb=$('#klTb');tb.replaceChildren();
+  let L=pool().filter(a=>SC[a.id]&&(!fk||SC[a.id].kat===fk)&&(!q||(a.u+' '+a.n).toLowerCase().includes(q)));
+  const so=$('#kSo').value;L.sort(so==='gmv'?(a,b)=>g(b,M)-g(a,M):(a,b)=>(SC[b.id].skor===null?-1:SC[b.id].skor)-(SC[a.id].skor===null?-1:SC[a.id].skor)||g(b,M)-g(a,M));
+  $('#kCnt').textContent=num(L.length)+' akun';
+  if(!L.length){const tr=el('tr'),td=el('td','empty','Tidak ada akun yang cocok.');td.colSpan=12;tr.appendChild(td);tb.appendChild(tr);return}
+  L.slice(0,300).forEach((a,i)=>{const s=SC[a.id],tr=el('tr'),pv=s.pv,pc=pv>0?Math.round((s.cu-pv)/pv*100):null;
+    tr.appendChild(el('td',null,String(i+1)));tr.appendChild(el('td',null,a.pf));const u=el('td');u.appendChild(linkBtn(a));tr.appendChild(u);
+    const kt=el('td');kt.appendChild(katChip(s.kat));tr.appendChild(kt);
+    tr.appendChild(el('td',null,s.skor===null?'N/A':String(s.skor)));tr.appendChild(el('td',null,s.level));tr.appendChild(el('td',null,num(s.cu)));
+    tr.appendChild(el('td',null,pc===null?(s.cu>0&&pv===0?'baru jual':'—'):(pc>0?'+':'')+pc+'%'));tr.appendChild(el('td',null,num(s.ko)));tr.appendChild(el('td',null,s.akt+'/'+Math.min(3,BL.indexOf(M)+1)));
+    tr.appendChild(el('td',null,(KON[a.id]&&KON[a.id].pic)||'—'));const w=el('td');w.appendChild(waBtn(a));tr.appendChild(w);tb.appendChild(tr)})}
+function renderTl(){
+  const A=bangunAlert(),tipe=$('#tFt').value,fp=$('#tFp').value,q=$('#tQ').value.trim().toLowerCase();
+  const st=$('#tFt');const old=st.value;const tps=[...new Set(A.map(x=>x.tipe))];st.replaceChildren();[['','Semua sinyal'],...tps.map(x=>[x,x])].forEach(([v,t])=>{const o=el('option',null,t);o.value=v;st.appendChild(o)});st.value=tps.includes(old)?old:'';
+  const L=A.filter(x=>(!st.value||x.tipe===st.value)&&(!fp||((KON[x.a.id]&&KON[x.a.id].pic)||'')===(fp==='-'?'':fp))&&(!q||(x.a.u+' '+x.a.n).toLowerCase().includes(q)));
+  $('#tCnt').textContent=num(L.length)+' tindakan · bulan '+lbl(M);
+  const k=$('#tlK');k.replaceChildren();[['GMV turun',3],['Tidak aktif',2],['Tindak lanjut jatuh tempo',3],['Kontak belum ada',2],['Naik daun',0]].forEach(([t])=>{const n=A.filter(x=>x.tipe===t).length,d=el('div','kpi');d.appendChild(el('div','l',t));d.appendChild(el('div','v',num(n)));d.style.cursor='pointer';d.onclick=()=>{$('#tFt').value=t;renderTl()};k.appendChild(d)});
+  const tb=$('#tlTb');tb.replaceChildren();
+  if(!L.length){const tr=el('tr'),td=el('td','empty','Tidak ada tindakan untuk filter ini.');td.colSpan=9;tr.appendChild(td);tb.appendChild(tr);return}
+  L.slice(0,300).forEach(x=>{const a=x.a,tr=el('tr'),ll=lastLog(a.id),kn=KON[a.id]||{};
+    const t=el('td');t.appendChild(chipSt(x.tipe,SEVC[x.sev]));tr.appendChild(t);const u=el('td');u.appendChild(linkBtn(a));tr.appendChild(u);tr.appendChild(el('td',null,a.pf));
+    const kt=el('td');if(SC[a.id])kt.appendChild(katChip(SC[a.id].kat));tr.appendChild(kt);tr.appendChild(el('td',null,x.detail));tr.appendChild(el('td',null,kn.pic||'—'));
+    tr.appendChild(el('td',null,ll?ll.tgl+' · '+ll.jenis:'Belum ada'));tr.appendChild(el('td',null,x.saran));const w=el('td');w.appendChild(waBtn(a));const bc=el('button','btn','Catat');bc.style.cssText='margin-left:6px;padding:4px 10px;font-size:12px';bc.onclick=()=>openPanel(a);w.appendChild(bc);tr.appendChild(w);tb.appendChild(tr)})}
+function fld(lbl2,node,wide){const w=el('div');w.style.cssText='display:flex;flex-direction:column;gap:4px;'+(wide?'grid-column:1/-1':'');const l=el('label','sub',lbl2);w.appendChild(l);w.appendChild(node);return w}
+const mkIn=(v,ph,type)=>{const i=document.createElement('input');i.type=type||'text';i.value=v||'';if(ph)i.placeholder=ph;i.style.width='100%';return i};
+const mkSel=(opts,v,kosong)=>{const s=document.createElement('select');if(kosong){const o=el('option',null,kosong);o.value='';s.appendChild(o)}opts.forEach(x=>{const o=el('option',null,x);o.value=x;s.appendChild(o)});s.value=v||'';s.style.width='100%';return s};
+const mkTa=(v,ph,rows)=>{const t=document.createElement('textarea');t.value=v||'';t.rows=rows||3;if(ph)t.placeholder=ph;t.style.cssText='width:100%;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:13px';return t};
+function pesanP(box,t,ok){box.className='note';box.style.display='block';box.style.borderColor=ok?'var(--good)':'var(--bad)';box.textContent=t}
+async function setelahSimpan(id){await muat();const a=AFF.find(x=>x.id===id);if(a)openPanel(a)}
+function panelKontak(a,B){
+  const k=KON[a.id]||{},c=el('div','card');c.style.marginTop='12px';c.appendChild(el('h3',null,'Kontak dan status kerja sama'));
+  const g2=el('div');g2.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px';
+  const wa=mkIn(k.wa?('0'+k.wa.replace(/^62/,'')):'','0812xxxxxxxx'),ig=mkIn(k.ig,'username atau link'),tt=mkIn(k.tt,'username atau link'),ni=mkIn(k.niche,'mis. otomotif, sneakers'),pc=mkSel(['Dimas','David'],k.pic,'Belum ada PIC'),tg=mkIn(k.gabung,'','date'),pr=mkIn(k.produk,'produk yang dipromosikan'),sk=mkIn(k.skema,'mis. komisi 10%'),st=mkSel(STK,k.st||'Active'),ct=mkTa(k.cat,'catatan bebas',3);
+  [['WhatsApp',wa],['Instagram',ig],['TikTok',tt],['Niche',ni],['PIC pemegang',pc],['Tanggal gabung',tg],['Produk dipromosikan',pr],['Skema komisi',sk],['Status kerja sama',st]].forEach(([l,n])=>g2.appendChild(fld(l,n)));g2.appendChild(fld('Catatan',ct,true));c.appendChild(g2);
+  const bar=el('div','bar'),sv=el('button','btn gold','Simpan kontak'),ms=el('div','note');ms.style.display='none';bar.appendChild(sv);
+  if(k.upd)bar.appendChild(el('span','sub','Terakhir diperbarui '+k.upd+(k.oleh?' oleh '+k.oleh:'')));c.appendChild(bar);c.appendChild(ms);
+  sv.onclick=async()=>{sv.disabled=true;try{await afPost({op:'aff_kontak_simpan',afiliator_id:a.id,wa:wa.value,instagram:ig.value,tiktok:tt.value,niche:ni.value,pic_afiliator:pc.value||undefined,tgl_gabung:tg.value,produk:pr.value,skema:sk.value,status_kerja:st.value,catatan:ct.value});pesanP(ms,'Tersimpan.',true);await setelahSimpan(a.id)}catch(e){pesanP(ms,e.message,false);sv.disabled=false}};
+  B.appendChild(c);
+  const w=el('div','card');w.style.marginTop='12px';w.appendChild(el('h3',null,'Hubungi'));const ta=mkTa(waTeks(a),'',4);w.appendChild(ta);const b2=el('div','bar');
+  const bw=el('button','btn gold','Buka WhatsApp');bw.disabled=!k.wa;bw.onclick=()=>window.open('https://wa.me/'+k.wa+'?text='+encodeURIComponent(ta.value),'_blank','noopener');b2.appendChild(bw);
+  if(!k.wa)b2.appendChild(el('span','sub','Isi nomor WhatsApp dan simpan dulu.'));
+  if(k.ig){const x=el('a','btn','Instagram');x.href='https://instagram.com/'+k.ig;x.target='_blank';x.rel='noopener';x.style.textDecoration='none';b2.appendChild(x)}
+  if(k.tt){const x=el('a','btn','TikTok');x.href='https://www.tiktok.com/@'+k.tt;x.target='_blank';x.rel='noopener';x.style.textDecoration='none';b2.appendChild(x)}
+  w.appendChild(b2);B.appendChild(w)}
+function panelLog(a,B){
+  const c=el('div','card');c.style.marginTop='12px';c.appendChild(el('h3',null,'Log follow-up'));
+  const g2=el('div');g2.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px';
+  const jn=mkSel(JENIS,'WhatsApp'),tg=mkIn('','','date'),rg=mkTa('','apa yang dibicarakan atau dilakukan',3),tl=mkIn('','tindak lanjut berikutnya (opsional)');
+  g2.appendChild(fld('Jenis',jn));g2.appendChild(fld('Tanggal tindak lanjut',tg));g2.appendChild(fld('Ringkasan',rg,true));g2.appendChild(fld('Tindak lanjut',tl,true));c.appendChild(g2);
+  const bar=el('div','bar'),sv=el('button','btn gold','Catat follow-up'),ms=el('div','note');ms.style.display='none';bar.appendChild(sv);c.appendChild(bar);c.appendChild(ms);
+  sv.onclick=async()=>{sv.disabled=true;try{await afPost({op:'aff_log_tambah',afiliator_id:a.id,jenis:jn.value,ringkasan:rg.value,tindak_lanjut:tl.value,tgl_tindak_lanjut:tg.value});pesanP(ms,'Tercatat.',true);await setelahSimpan(a.id)}catch(e){pesanP(ms,e.message,false);sv.disabled=false}};
+  const L=logOf(a.id);const h=el('div');h.style.marginTop='10px';
+  if(!L.length)h.appendChild(el('div','empty','Belum ada catatan follow-up.'));
+  L.slice(0,30).forEach(l=>{const r=el('div');r.style.cssText='padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px';
+    r.appendChild(el('div','sub',l.tgl+' · '+l.jenis+' · '+l.oleh));r.appendChild(el('div',null,l.ring));
+    if(l.tl){const t=el('div','sub','Tindak lanjut: '+l.tl+(l.tglTl?' (target '+l.tglTl+')':'')+' · '+(l.sel==='Ya'?'selesai':'belum selesai'));r.appendChild(t);
+      if(l.sel!=='Ya'){const bs=el('button','btn','Tandai selesai');bs.style.cssText='margin-top:4px;padding:3px 10px;font-size:12px';bs.onclick=async()=>{bs.disabled=true;try{await afPost({op:'aff_log_selesai',log_no:l.no});await setelahSimpan(a.id)}catch(e){pesanP(ms,e.message,false);bs.disabled=false}};r.appendChild(bs)}}
+    h.appendChild(r)});
+  c.appendChild(h);B.appendChild(c)}
+
 /* ----- pemilih bulan (grid bulan, gaya kalender Keuangan) ----- */
 let mYear=0;
 function rMTxt(){$('#mTxt').textContent=M?lbl(M):'Belum ada data'}
@@ -403,6 +535,11 @@ $('#selP').onchange=e=>{PF=e.target.value;LIM=200;render()};
 ['fQ','fT','fS'].forEach(i=>{$('#'+i).addEventListener('input',()=>{LIM=200;renderTable()});$('#'+i).addEventListener('change',()=>{LIM=200;renderTable()})});
 $('#more').onclick=()=>{LIM+=300;renderTable()};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+b.dataset.t));hideTip()});
+['kQ','kFk','kSo'].forEach(i=>{$('#'+i).addEventListener('input',renderKlTabel);$('#'+i).addEventListener('change',renderKlTabel)});
+['tQ','tFt','tFp'].forEach(i=>{$('#'+i).addEventListener('input',renderTl);$('#'+i).addEventListener('change',renderTl)});
+$('#fK').addEventListener('change',()=>{LIM=200;renderTable()});
+try{$('#selPic').value=localStorage.getItem(PICK)||''}catch(e){}
+$('#selPic').onchange=()=>{try{localStorage.setItem(PICK,$('#selPic').value)}catch(e){}};
 $('#cfgBtn').onclick=()=>$('#cfg').classList.toggle('on');
 try{const u=localStorage.getItem('hypotech_v2_api'),k=lihatK();if(u)$('#apiUrl').value=u;if(k)$('#apiKey').value=k}catch(e){}
 function jsonp(url,key){return new Promise((res,rej)=>{const cb='haf_'+Date.now();const s=document.createElement('script');const t=setTimeout(()=>{cl();rej(new Error('Waktu habis'))},40000);
