@@ -104,6 +104,7 @@ footer{margin-top:30px;color:var(--muted);font-size:12px;border-top:1px solid va
 .panel .pin{width:min(560px,100%);height:100%;overflow:auto;background:var(--bg);border-left:1px solid var(--line);padding:18px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
 .empty{padding:24px;text-align:center;color:var(--muted)}
+a.btn{color:var(--text)}
 input[type=date]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:13px;color-scheme:dark}
 input[type=text],input[type=password]{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;font-size:13px}
 </style>
@@ -147,6 +148,7 @@ function hapusK(){try{localStorage.removeItem(KEYN);sessionStorage.removeItem(KE
   <button data-t="dash" class="on">Dashboard</button>
   <button data-t="kl">Klasifikasi &amp; Skor</button>
   <button data-t="tl">Tindak Lanjut</button>
+  <button data-t="smp">Sample Gratis</button>
   <button data-t="all">Semua Affiliate</button>
 </nav>
 
@@ -178,6 +180,14 @@ function hapusK(){try{localStorage.removeItem(KEYN);sessionStorage.removeItem(KE
   <div class="kpis" id="tlK"></div>
   <div class="bar" style="margin-top:14px"><input type="text" id="tQ" placeholder="Cari username / nama…" style="min-width:240px"><select id="tFt"></select><select id="tFp"><option value="">Semua PIC</option><option>Dimas</option><option>David</option><option value="-">Belum ada PIC</option></select><span id="tCnt" class="sub"></span></div>
   <div class="tw"><table><thead><tr><th>Sinyal</th><th>Username</th><th>Platform</th><th>Kategori</th><th>Detail</th><th>PIC</th><th>Follow-up terakhir</th><th>Saran</th><th>Aksi</th></tr></thead><tbody id="tlTb"></tbody></table></div>
+</section>
+
+<section class="tab" id="t-smp">
+  <div class="card" id="smpForm"></div>
+  <div class="card" id="smpProses" style="display:none;margin-top:14px"></div>
+  <div class="kpis" id="smpK" style="margin-top:14px"></div>
+  <div class="bar" style="margin-top:14px"><input type="text" id="smpQ" placeholder="Cari username / produk / WhatsApp…" style="min-width:260px"><select id="smpFs"><option value="">Semua status</option><option>Diajukan</option><option>Dikirim</option><option>Ditolak</option><option>Dibatalkan</option></select><button class="btn" id="smpDl">Unduh report (CSV)</button><span id="smpCnt" class="sub"></span></div>
+  <div class="tw"><table><thead><tr><th>#</th><th>Tgl</th><th>Username</th><th>Shopee</th><th>YouTube</th><th>Facebook</th><th>TikTok</th><th>Sample produk</th><th>WhatsApp</th><th>Status</th><th>Kirim · Resi</th><th></th></tr></thead><tbody id="smpTb"></tbody></table></div>
 </section>
 
 <section class="tab" id="t-all">
@@ -315,7 +325,7 @@ let M='',PF='',LIM=200;
 function prep(){
   AFF=DATA.aff.map(a=>({id:a[0],pf:a[1],u:a[2],n:a[3],fol:a[4],tipe:a[5],src:a[6],upd:a[7],fu:a[8],fuTgl:a[9],st:a[10],s:{}}));
   DATA.snap.forEach(r=>{if(AFF[r[0]])AFF[r[0]].s[r[1]]={gmv:r[2],jual:r[3],promo:r[4],show:r[5],vid:r[6],fol:r[7],kom:r[8]}});
-  BL=DATA.bulan.slice();loadKL();
+  BL=DATA.bulan.slice();loadKL();loadSmp();
   const old=M;
   M=BL.includes(old)?old:(BL[BL.length-1]||'');rMTxt();
   const sp=$('#selP'),op=PF;sp.replaceChildren();const o0=el('option',null,'Semua platform');o0.value='';sp.appendChild(o0);
@@ -367,7 +377,7 @@ function render(){
   const good=P.map(a=>({a,st:streak(a),cu:g(a,M),pm:pm?g(a,pm):0,avg:sum(BL.slice(-3).map(b=>g(a,b)))/Math.min(3,BL.length)})).filter(x=>x.st>=2).sort((x,y)=>y.st-x.st||y.cu-x.cu);
   const cg=$('#c-good');cg.replaceChildren();cg.appendChild(el('h3',null,'Lagi bagus (konsisten)'));cg.appendChild(el('div','d','GMV minimal Rp500 rb (tier Gold ke atas) selama 2 bulan berturut-turut atau lebih sampai '+lbl(M)+'. Berbeda dari Naik daun: ini akun yang stabil bagus, bukan yang baru melonjak. ('+good.length+' akun)'));
   const wg=el('div','tw');wg.appendChild(good.length?table(['Username','Platform','Bulan berturut-turut',lbl(pm||M),lbl(M),'Rata-rata 3 bln','Tier'],good.slice(0,15).map(x=>[linkBtn(x.a),x.a.pf,String(x.st),num(x.pm),num(x.cu),num(Math.round(x.avg)),tierLb(tierOf(x.cu))])):el('div','empty','Belum ada akun yang konsisten.'));cg.appendChild(wg);
-  renderTable();renderKl();renderTl();
+  renderTable();renderKl();renderTl();renderSmp();
   $('#foot').textContent='Sumber: Master 3 (Afiliator, Afiliator_Snapshot). Data tersedia sampai '+lbl(BL[BL.length-1])+'. Upload laporan bulanan lewat Pusat Input (tab Upload Affiliate). Kontak dan log follow-up disimpan di Master 3 (Afiliator_Kontak, Afiliator_Log).';
 }
 function linkBtn(a){const b=el('a',null,a.u);b.href='#';b.style.cssText='color:var(--gold-light);text-decoration:none';b.onclick=e=>{e.preventDefault();openPanel(a)};return b}
@@ -517,6 +527,50 @@ function panelLog(a,B){
     h.appendChild(r)});
   c.appendChild(h);B.appendChild(c)}
 
+/* ===== Sample gratis: pengajuan dan pengiriman ===== */
+let SMP=[];const SSTAT=['Diajukan','Dikirim','Ditolak','Dibatalkan'],SSC={Diajukan:'w',Dikirim:'ok',Ditolak:'x',Dibatalkan:'n'};
+const SPL=[['Shopee','shopee'],['YouTube','youtube'],['Facebook','facebook'],['TikTok','tiktok']];
+function loadSmp(){SMP=(DATA.sample||[]).map(r=>({no:r[0],tgl:r[1],user:r[2],shopee:r[3],youtube:r[4],facebook:r[5],tiktok:r[6],produk:r[7],wa:r[8],st:r[9],kirim:r[10],resi:r[11],cat:r[12],oleh:r[13],upd:r[14]}))}
+function akunUrl(p,v){v=String(v||'').trim();if(!v)return '';if(/^https?:\/\//i.test(v))return v;const u=v.replace(/^@+/,'');return p==='shopee'?'https://shopee.co.id/'+u:p==='youtube'?'https://www.youtube.com/@'+u:p==='facebook'?'https://www.facebook.com/'+u:'https://www.tiktok.com/@'+u}
+function akunCell(p,v){const td=el('td');v=String(v||'').trim();if(!v){td.textContent='—';return td}const a=el('a',null,v.replace(/^https?:\/\/(www\.)?/i,'').slice(0,34));a.href=akunUrl(p,v);a.target='_blank';a.rel='noopener noreferrer';a.style.cssText='color:var(--gold-light);text-decoration:none';td.appendChild(a);return td}
+function smpTeks(s){return s.st==='Dikirim'?'Halo kak '+s.user+', sample '+s.produk+' dari Hypospot sudah kami kirim'+(s.resi?' (resi '+s.resi+')':'')+'. Mohon kabari kalau sudah diterima ya, dan jangan lupa dibuatkan kontennya. Terima kasih!':'Halo kak '+s.user+', terima kasih sudah mengajukan sample gratis '+s.produk+' dari Hypospot. Boleh kirimkan nama penerima, alamat lengkap, dan nomor telepon untuk pengiriman sample?'}
+function smpWaBtn(s){if(!s.wa)return el('span','sub','—');const b=el('a','btn','WhatsApp');b.href='https://wa.me/'+s.wa+'?text='+encodeURIComponent(smpTeks(s));b.target='_blank';b.rel='noopener noreferrer';b.style.cssText='text-decoration:none;display:inline-block;padding:4px 10px;font-size:12px';return b}
+function initSmp(){
+  const c=$('#smpForm');c.replaceChildren();c.appendChild(el('h3',null,'Input pengajuan sample gratis'));
+  c.appendChild(el('div','d','Catat affiliator yang mengajukan sample gratis. Username, produk, nomor WhatsApp, dan minimal satu akun sosial media wajib diisi.'));
+  const g2=el('div');g2.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px';
+  const f={user:mkIn('','username affiliator'),shopee:mkIn('','username atau link Shopee'),youtube:mkIn('','username atau link YouTube'),facebook:mkIn('','nama atau link Facebook'),tiktok:mkIn('','username atau link TikTok'),produk:mkIn('','mis. Shoe Cleaner 100ml'),wa:mkIn('','0812xxxxxxxx'),tgl:mkIn('','','date'),cat:mkIn('','catatan (opsional)')};
+  f.tgl.value=hariIni();
+  [['Username',f.user],['Akun Shopee',f.shopee],['Akun YouTube',f.youtube],['Akun Facebook',f.facebook],['Akun TikTok',f.tiktok],['Sample produk',f.produk],['Nomor WhatsApp',f.wa],['Tanggal pengajuan',f.tgl],['Catatan',f.cat]].forEach(([l,n])=>g2.appendChild(fld(l,n)));c.appendChild(g2);
+  const bar=el('div','bar'),sv=el('button','btn gold','Simpan pengajuan'),lb=el('label','sub'),cg=document.createElement('input');cg.type='checkbox';lb.appendChild(cg);lb.appendChild(document.createTextNode(' izinkan ganda (username dan produk sama)'));const ms=el('div','note');ms.style.display='none';
+  bar.appendChild(sv);bar.appendChild(lb);c.appendChild(bar);c.appendChild(ms);
+  sv.onclick=async()=>{sv.disabled=true;try{const r=await afPost({op:'aff_sample_tambah',username:f.user.value,shopee:f.shopee.value,youtube:f.youtube.value,facebook:f.facebook.value,tiktok:f.tiktok.value,produk:f.produk.value,wa:f.wa.value,tgl_pengajuan:f.tgl.value,catatan:f.cat.value,izinkan_ganda:cg.checked});
+      pesanP(ms,'Tersimpan sebagai pengajuan #'+r.sample_no+'.',true);Object.keys(f).forEach(k=>{if(k!=='tgl')f[k].value=''});cg.checked=false;await muat();$('#smpFs').value='Diajukan';renderSmp()}catch(e){pesanP(ms,e.message,false)}sv.disabled=false}}
+function renderSmp(){
+  const q=$('#smpQ').value.trim().toLowerCase(),fs=$('#smpFs').value,L=SMP.filter(s=>(!fs||s.st===fs)&&(!q||(s.user+' '+s.produk+' '+s.wa).toLowerCase().includes(q)));
+  const k=$('#smpK');k.replaceChildren();[['Total pengajuan',SMP.length],...SSTAT.map(x=>[x,SMP.filter(s=>s.st===x).length])].forEach(([l,n],i)=>{const d=el('div','kpi');d.appendChild(el('div','l',l));d.appendChild(el('div','v',num(n)));d.style.cursor='pointer';d.onclick=()=>{$('#smpFs').value=i?SSTAT[i-1]:'';renderSmp()};k.appendChild(d)});
+  $('#smpCnt').textContent=num(L.length)+' pengajuan';const tb=$('#smpTb');tb.replaceChildren();
+  if(!L.length){const tr=el('tr'),td=el('td','empty',SMP.length?'Tidak ada pengajuan untuk filter ini.':'Belum ada pengajuan sample. Isi form di atas.');td.colSpan=13;tr.appendChild(td);tb.appendChild(tr);return}
+  L.slice(0,500).forEach(s=>{const tr=el('tr');tr.appendChild(el('td',null,String(s.no)));tr.appendChild(el('td',null,s.tgl));tr.appendChild(el('td',null,s.user));
+    SPL.forEach(([n,p])=>tr.appendChild(akunCell(p,s[p])));tr.appendChild(el('td',null,s.produk));const w=el('td');w.appendChild(smpWaBtn(s));tr.appendChild(w);
+    const st=el('td');st.appendChild(chipSt(s.st,SSC[s.st]||'n'));tr.appendChild(st);tr.appendChild(el('td',null,s.kirim?s.kirim+(s.resi?' · '+s.resi:''):'—'));
+    const a=el('td'),b=el('button','btn',s.st==='Diajukan'?'Proses':'Ubah');b.style.cssText='padding:4px 10px;font-size:12px';b.onclick=()=>smpProses(s);a.appendChild(b);tr.appendChild(a);tb.appendChild(tr)})}
+function smpProses(s){
+  const c=$('#smpProses');c.replaceChildren();c.style.display='block';c.appendChild(el('h3',null,'Proses pengajuan #'+s.no+' · '+s.user+' · '+s.produk));
+  const g2=el('div');g2.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:8px';
+  const st=mkSel(SSTAT,s.st==='Diajukan'?'Dikirim':s.st),tg=mkIn(s.kirim||hariIni(),'','date'),rs=mkIn(s.resi,'nomor resi (opsional)'),ct=mkIn(s.cat,'catatan');
+  [['Status',st],['Tanggal kirim',tg],['No. resi',rs],['Catatan',ct]].forEach(([l,n])=>g2.appendChild(fld(l,n)));c.appendChild(g2);
+  const bar=el('div','bar'),sv=el('button','btn gold','Simpan status'),bt=el('button','btn','Tutup'),ms=el('div','note');ms.style.display='none';bar.appendChild(sv);bar.appendChild(bt);c.appendChild(bar);c.appendChild(ms);
+  bt.onclick=()=>{c.style.display='none'};
+  sv.onclick=async()=>{sv.disabled=true;try{const dik=st.value==='Dikirim';await afPost({op:'aff_sample_status',sample_no:s.no,status:st.value,tgl_kirim:dik?tg.value:'',resi:dik?rs.value:'',catatan:ct.value});await muat();c.style.display='none';renderSmp()}catch(e){pesanP(ms,e.message,false);sv.disabled=false}};
+  c.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function unduhSmp(){
+  const q=$('#smpQ').value.trim().toLowerCase(),fs=$('#smpFs').value,L=SMP.filter(s=>(!fs||s.st===fs)&&(!q||(s.user+' '+s.produk+' '+s.wa).toLowerCase().includes(q)));
+  const H=['No','Tgl Pengajuan','Username','Shopee','YouTube','Facebook','TikTok','Sample Produk','WhatsApp','Status','Tgl Kirim','No Resi','Catatan','Dicatat Oleh'];
+  const esc=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+  const rows=[H].concat(L.map(s=>[s.no,s.tgl,s.user,s.shopee,s.youtube,s.facebook,s.tiktok,s.produk,s.wa,s.st,s.kirim,s.resi,s.cat,s.oleh]));
+  const blob=new Blob(['﻿'+rows.map(r=>r.map(esc).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Report-Sample-Gratis-'+hariIni()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
 /* ----- pemilih bulan (grid bulan, gaya kalender Keuangan) ----- */
 let mYear=0;
 function rMTxt(){$('#mTxt').textContent=M?lbl(M):'Belum ada data'}
@@ -540,6 +594,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.que
 $('#fK').addEventListener('change',()=>{LIM=200;renderTable()});
 try{$('#selPic').value=localStorage.getItem(PICK)||''}catch(e){}
 $('#selPic').onchange=()=>{try{localStorage.setItem(PICK,$('#selPic').value)}catch(e){}};
+initSmp();['smpQ','smpFs'].forEach(i=>{$('#'+i).addEventListener('input',renderSmp);$('#'+i).addEventListener('change',renderSmp)});$('#smpDl').onclick=unduhSmp;
 $('#cfgBtn').onclick=()=>$('#cfg').classList.toggle('on');
 try{const u=localStorage.getItem('hypotech_v2_api'),k=lihatK();if(u)$('#apiUrl').value=u;if(k)$('#apiKey').value=k}catch(e){}
 function jsonp(url,key){return new Promise((res,rej)=>{const cb='haf_'+Date.now();const s=document.createElement('script');const t=setTimeout(()=>{cl();rej(new Error('Waktu habis'))},40000);
